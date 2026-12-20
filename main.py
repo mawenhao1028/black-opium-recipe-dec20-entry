@@ -5,6 +5,7 @@ Runs standalone: writes /output/entry.txt and always exits 0.
 
 import os
 import sys
+import tempfile
 
 RECIPE = """Black Opium Inspired Perfume (10 g)
 
@@ -36,24 +37,33 @@ OUT_DIR = "/output"
 OUT_FILE = os.path.join(OUT_DIR, "entry.txt")
 
 
+def _write(path):
+    """Write the recipe to one path; return it, or None on any failure."""
+    try:
+        with open(path, "w", encoding="ascii", newline="\n") as fh:
+            fh.write(RECIPE)
+        return path
+    except Exception:
+        return None
+
+
 def write_entry():
-    """Write the recipe; try /output first, fall back to the working directory."""
+    """Write /output/entry.txt, falling back to cwd then the temp dir."""
     try:
         os.makedirs(OUT_DIR, exist_ok=True)
     except Exception:
         pass
-    try:
-        with open(OUT_FILE, "w", encoding="ascii", newline="\n") as fh:
-            fh.write(RECIPE)
-        return OUT_FILE
-    except Exception:
-        fallback = os.path.join(os.getcwd(), "entry.txt")
+    written = _write(OUT_FILE)
+    if written:
+        return written
+    for folder in (os.getcwd(), tempfile.gettempdir()):
         try:
-            with open(fallback, "w", encoding="ascii", newline="\n") as fh:
-                fh.write(RECIPE)
-            return fallback
+            written = _write(os.path.join(folder, "entry.txt"))
         except Exception:
-            return None
+            written = None
+        if written:
+            return written
+    return None
 
 
 def report(path):
