@@ -62,12 +62,17 @@ def report(path):
         body = RECIPE.strip()
         print("wrote: %s" % path)
         print("chars (no trailing newline): %d" % len(body))
+        if not 700 <= len(body) <= 950:
+            print("note: body length outside the 700-950 range")
     except Exception:
         pass
 
 
 def main():
-    path = write_entry()
+    try:
+        path = write_entry()
+    except Exception:
+        path = None
     try:
         if path:
             report(path)
